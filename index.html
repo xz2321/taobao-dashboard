@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>淘宝用户行为分析看板 · 2017-11-25 ~ 12-03</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --ink:#1e293b; --muted:#64748b; --line:#e6ebf3;
+    --blue:#2563eb; --blue-l:#dbeafe; --amber:#f59e0b; --red:#ef4444; --green:#10b981;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:13px}
+  header{padding:18px 24px 10px;background:linear-gradient(120deg,#0f172a,#1e3a8a 55%,#2563eb);
+         color:#fff}
+  header h1{margin:0 0 6px;font-size:19px;font-weight:700;letter-spacing:.3px}
+  header .sub{font-size:12px;color:#c7d2fe;line-height:1.7}
+  header .chips{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+        padding:3px 9px;border-radius:99px;font-size:11px;color:#e0e7ff}
+  nav{display:flex;gap:4px;padding:10px 24px 0;background:#fff;border-bottom:1px solid var(--line);
+      position:sticky;top:0;z-index:9}
+  .tab{border:0;background:transparent;padding:9px 16px;font-size:13px;color:var(--muted);
+       border-bottom:2.5px solid transparent;cursor:pointer;font-family:inherit}
+  .tab:hover{color:var(--blue)}
+  .tab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+  main{padding:16px 24px 40px;max-width:1560px;margin:0 auto}
+  .page{display:none}
+  .page.active{display:block}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .kpis5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+  .cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+  .col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .col h3{margin:0 0 10px;font-size:13.5px;display:flex;align-items:center;gap:7px}
+  .col h3 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .col.what h3 .dot{background:#2563eb} .col.why h3 .dot{background:#f59e0b} .col.how h3 .dot{background:#10b981}
+  .col ul{margin:0;padding-left:16px;line-height:1.9;color:#334155;font-size:12.5px}
+  .col li b{color:#0f172a}
+  .banner{background:#fff;border:1px solid var(--line);border-left:4px solid #2563eb;border-radius:10px;
+          padding:11px 16px;margin-bottom:12px;font-size:12.5px;color:#334155;line-height:1.8}
+  .banner b{color:#1d4ed8}
+  .three{background:linear-gradient(120deg,#eff6ff,#fff);border:1px solid #dbeafe;border-radius:12px;
+         padding:14px 18px;font-size:13px;line-height:2}
+  .three b{color:#1d4ed8}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+       box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .kpi .lab{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+  .kpi .val{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.5px}
+  .kpi .note{font-size:11px;color:#94a3b8;margin-top:5px}
+  .kpi.b .val{color:var(--blue)} .kpi.a .val{color:var(--amber)} .kpi.r .val{color:var(--red)}
+  .row{display:grid;gap:12px;margin-bottom:12px}
+  .r-7-5{grid-template-columns:7fr 5fr} .r-5-5{grid-template-columns:1fr 1fr}
+  .r-6-4{grid-template-columns:6fr 4fr} .r-8-4{grid-template-columns:8fr 4fr}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px 6px;
+        box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .chart{width:100%;height:310px}
+  .chart.tall{height:340px}
+  .insight{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .duo{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;margin-top:12px}
+  .box{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+  .box.ins{border-left:4px solid #f59e0b}
+  .box.act{border-left:4px solid #10b981;background:linear-gradient(180deg,#f2fdf6,#fff)}
+  .box h3{margin:0 0 8px;font-size:13px;color:#0f172a;display:flex;align-items:center;gap:6px}
+  .box h3 .tag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:99px}
+  .box.ins .tag{background:#fef3c7;color:#b45309}
+  .box.act .tag{background:#d1fae5;color:#047857}
+  .box ul{margin:0;padding-left:16px;line-height:1.85;color:#334155;font-size:12px}
+  .box ul.two{columns:2;column-gap:28px}
+  .box b{color:#1e293b}
+  .box.act b{color:#047857}
+  .insight h3{margin:0 0 8px;font-size:13px;color:#0f172a}
+  .insight ul{margin:0;padding-left:16px;line-height:1.85;color:#334155;font-size:12px}
+  .insight b{color:var(--blue)}
+  .insight .warn b{color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:#f8fafc;color:#475569;font-weight:600;font-size:11.5px}
+  tr.sum td{font-weight:700;background:#fbfdff}
+  footer{color:#94a3b8;font-size:11px;padding:0 24px 26px;line-height:1.8}
+  @media (max-width:1100px){
+    .kpis,.kpis5{grid-template-columns:repeat(2,1fr)}
+    .r-7-5,.r-5-5,.r-6-4,.r-8-4,.cols3,.duo{grid-template-columns:1fr}
+    .box ul.two{columns:1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>淘宝用户行为分析看板</h1>
+  <div class="sub">2017-11-25 ~ 2017-12-03（9 天，含双 12 预热周末） · Spark 数仓 ODS→DWD→DWS→ADS · 100,095,231 条清洗后行为 · 987,991 位用户</div>
+  <div class="chips">
+    <span class="chip">口径：Asia/Shanghai</span>
+    <span class="chip">商品对级漏斗</span>
+    <span class="chip">订单 = 同一用户同一秒成批</span>
+    <span class="chip">v3 · 25 项一致性校验通过</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" data-page="p0">汇报摘要</button>
+  <button class="tab" data-page="p1">① 流量与大促拉动</button>
+  <button class="tab" data-page="p2">② 留存与转化路径</button>
+  <button class="tab" data-page="p3">③ 用户价值分层</button>
+  <button class="tab" data-page="p4">④ 品类四象限</button>
+</nav>
+
+<main>
+  <!-- ============ Page 0：汇报摘要 ============ -->
+  <section class="page active" id="p0">
+    <div class="banner">
+      <b>一句话结论：</b>大促周末拉来的是"逛"不是"买"——UV <b>+36.2%</b>、PV <b>+29.8%</b>，但日购买率反降（<b>18.9% → 17.9%</b>）；转化瓶颈在加购（<b>1.07%</b>），加购后中位 <b>19.1h</b> 成交（<b>63.7%</b> 在 24h 内）。
+    </div>
+    <div class="kpis5">
+      <div class="kpi a"><div class="lab">大促周末 UV 增幅</div><div class="val">+36.2%</div><div class="note">71.1 万 → 96.9 万</div></div>
+      <div class="kpi r"><div class="lab">大促周末购买率</div><div class="val">17.9%</div><div class="note">普通周末 18.9%（−1.0pp）</div></div>
+      <div class="kpi b"><div class="lab">浏览 → 加购</div><div class="val">1.07%</div><div class="note">760,253 / 71,015,192</div></div>
+      <div class="kpi"><div class="lab">加购 → 成交</div><div class="val">9.16%</div><div class="note">中位 19.1 小时</div></div>
+      <div class="kpi b"><div class="lab">核心客订单占比</div><div class="val">62.8%</div><div class="note">来自 28.3% 的用户</div></div>
+    </div>
+    <div class="cols3">
+      <div class="col what">
+        <h3><span class="dot"></span>现状：发生了什么</h3>
+        <ul>
+          <li>9 天累计 <b>987,991</b> 用户、<b>1,806,435</b> 单、<b>8,966 万</b> PV</li>
+          <li>大促周末（12-02/03）PV <b>+29.8%</b>、购买件次 <b>+26.8%</b></li>
+          <li>但购买率 <b>18.9% → 17.9%</b>，流量红利没转成成交</li>
+          <li>活跃峰值固定在 <b>21:00</b>，20–22 点占全天 <b>24.0%</b></li>
+        </ul>
+      </div>
+      <div class="col why">
+        <h3><span class="dot"></span>洞察：为什么会这样</h3>
+        <ul>
+          <li><b>9 天窗口左截断偏差</b>：12-02/03 窗口首现用户仅 <b>10 人/天</b>，不可将窗口首现误作平台真实拉新</li>
+          <li><b>漏斗断在加购</b>：浏览→加购 1.07%，加购→成交 9.16%</li>
+          <li><b>成交窗口很短</b>：加购后中位 <b>19.1h</b>，20.4% 在 1 小时内</li>
+          <li><b>流量错配</b>：71.3% 的 PV 落在低转化品类，只贡献 40.2% 购买</li>
+        </ul>
+      </div>
+      <div class="col how">
+        <h3><span class="dot"></span>动作：接下来做什么</h3>
+        <ul>
+          <li>大促前 3 天做<b>蓄水加购</b>，并对 <b>69.1 万加购未购对</b>及访问未购人群做次日召回</li>
+          <li>催付节奏压到 <b>1h 首触 / 24h 二触 / 3 天三触</b></li>
+          <li>首单券定向 <b>18.3 万高意向潜客</b>（活跃 6.95 天、加购收藏 ≥3 次）</li>
+          <li>选品"<b>头部保曝光、腰部押弹性</b>"（腰部样本 +113% ~ +416%）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="three">
+      <b>如果只做三件事：</b>① 对 69.1 万"加购未购"对做 24 小时内分层召回；② 18.3 万高意向潜客发首单券；③ 大促资源向腰部高弹性类目倾斜，头部只保曝光。
+    </div>
+    <div class="three" style="margin-top:12px;background:#fff;border-style:dashed">
+      <b>浏览导览：</b>本页摘要 → ① 流量与大促 → ② 留存与转化 → ③ 用户分层 → ④ 品类四象限。<b>每个分析页底部均配有「洞察」与「动作」两栏</b>，完整覆盖从指标诊断到运营落地的分析闭环。
+    </div>
+  </section>
+
+  <!-- ============ Page 1 ============ -->
+  <section class="page" id="p1">
+    <div class="kpis">
+      <div class="kpi b"><div class="lab">周期整体购买率</div><div class="val" id="k1">—</div><div class="note" id="k1s">—</div></div>
+      <div class="kpi"><div class="lab">峰值日活跃 UV</div><div class="val" id="k2">—</div><div class="note" id="k2s">—</div></div>
+      <div class="kpi a"><div class="lab">大促周末 UV 增幅</div><div class="val" id="k3">—</div><div class="note" id="k3s">—</div></div>
+      <div class="kpi r"><div class="lab">UV 加权日均购买率</div><div class="val" id="k4">—</div><div class="note" id="k4s">—</div></div>
+    </div>
+    <div class="banner">
+      <b>口径说明：</b>周期整体购买率 <b>68.06%</b> = 9 天内买过的人 ÷ 9 天内活跃的人（同一批人去重）；UV 加权日均购买率 <b>19.16%</b> = 每天购买 UV 之和 ÷ 每天活跃 UV 之和（日粒度，不能当周期值）。
+    </div>
+    <div class="row r-7-5">
+      <div class="card"><div class="chart tall" id="c1_pv"></div></div>
+      <div class="card"><div class="chart tall" id="c1_rate"></div></div>
+    </div>
+    <div class="row r-7-5">
+      <div class="card"><div class="chart tall" id="c1_heat"></div></div>
+      <div class="card"><div class="chart tall" id="c1_nv"></div></div>
+    </div>
+    <div class="duo">
+      <div class="box ins">
+        <h3><span class="tag">洞察</span>从图上能看到什么</h3>
+        <ul>
+          <li>大促周末 UV <b>+36.2%</b>、PV <b>+29.8%</b>，但购买率 <b>18.9% → 17.9%</b>：增量是"逛"不是"买"</li>
+          <li><b>窗口左截断识别</b>：12-02/03 窗口首现用户日均仅 <b>10 人</b>（绝大多数样本用户已在前 7 天出现），需避免将其误判为平台真实拉新数据</li>
+          <li>峰值固定在 <b>21:00</b>，20–22 点占全天 <b>24.0%</b>；大促没改变时段结构，只是把曲线整体抬高</li>
+        </ul>
+      </div>
+      <div class="box act">
+        <h3><span class="tag">动作</span>接下来怎么做</h3>
+        <ul>
+          <li>大促<b>前 3 天</b>做加购/收藏蓄水，把"逛"转成"加购"，别指望当天成交爆发</li>
+          <li>强化<b>已访未购用户二次召回</b>（Push / 短信 / 首页推荐位），提升存量流量转化效率</li>
+          <li>投放集中在 <b>20:00–22:00</b>，按时段分配预算</li>
+          <li>大促<b>次日</b>对"访问未购"人群做二次触达</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Page 2 ============ -->
+  <section class="page" id="p2">
+    <div class="row r-6-4">
+      <div class="card"><div class="chart tall" id="c2_ret"></div></div>
+      <div class="card"><div class="chart tall" id="c2_funnel"></div></div>
+    </div>
+    <div class="row r-5-5">
+      <div class="card"><div class="chart" id="c2_path"></div></div>
+      <div class="card"><div class="chart" id="c2_lat"></div></div>
+    </div>
+    <div class="duo">
+      <div class="box ins">
+        <h3><span class="tag">洞察</span>从图上能看到什么</h3>
+        <ul>
+          <li><b>漏斗断在加购</b>：浏览→加购仅 <b>1.07%</b>，加购→成交 <b>9.16%</b>，加购是最大瓶颈</li>
+          <li><b>成交窗口很短</b>：加购后中位 <b>19.1h</b> 成交，20.4% 在 1 小时内、28.9% 在 1–3 天</li>
+          <li><b>顺序假设只对 28.8% 成立</b>：71.2% 的"浏览+加购"对里，加购比首次浏览更早</li>
+          <li><b>留存被大促日污染</b>：11-29 队列 D3 落在 12-02，复访率跳到 96.6%（其余队列 64–76%）</li>
+        </ul>
+      </div>
+      <div class="box act">
+        <h3><span class="tag">动作</span>接下来怎么做</h3>
+        <ul>
+          <li>催付三段式：<b>1h 内首触</b>（覆盖 20% 成交）、<b>24h 二触</b>、<b>第 3 天三触</b></li>
+          <li>对 <b>69.1 万"加购未购"对</b>（76.0 万加购中未成交部分）做定向券/到货提醒，作为独立人群运营</li>
+          <li>留存周报<b>剔除 12-02/03</b> 后再看，否则会误判"留存变好"</li>
+          <li>不要只投"浏览人群"，把"加购未购"的优先级提到浏览之前</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Page 3 ============ -->
+  <section class="page" id="p3">
+    <div class="row r-6-4">
+      <div class="card"><div class="chart tall" id="c3_pie"></div></div>
+      <div class="card"><div class="chart tall" id="c3_bar"></div></div>
+    </div>
+    <div class="card" style="padding:10px 14px 14px"><table id="tb_seg"></table></div>
+    <div class="duo">
+      <div class="box ins">
+        <h3><span class="tag">洞察</span>从图上能看到什么</h3>
+        <ul>
+          <li><b>价值高度集中</b>：28.3% 的核心客贡献 <b>62.8% 的订单</b>，人均约 4 单、3.9 个品类</li>
+          <li><b>最大机会池</b>：18.5% 的高意向未购潜客 = <b>183,060 人</b>，人均活跃 6.95 天、加购收藏 ≥3 次，却从未下单</li>
+          <li>"高频垂类复购客"只有 <b>9,607 人（0.97%）</b>，样本太小，不具代表性</li>
+        </ul>
+      </div>
+      <div class="box act">
+        <h3><span class="tag">动作</span>接下来怎么做</h3>
+        <ul>
+          <li><b>核心客（28.0 万）</b>：会员等级 + 复购券，保价格体系，不打穿</li>
+          <li><b>高意向潜客（18.3 万）</b>：首单券 + 限时，定向投放，这是最高 ROI 的池子</li>
+          <li><b>首单/低频（38.3 万）</b>：第二单激励（满减/包邮），把一次性买家拉成复购</li>
+          <li><b>纯浏览（13.3 万）</b>：低成本内容触达，不投补贴</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Page 4 ============ -->
+  <section class="page" id="p4">
+    <div class="row r-7-5">
+      <div class="card"><div class="chart tall" id="c4_scatter"></div></div>
+      <div class="card"><div class="chart tall" id="c4_lift"></div></div>
+    </div>
+    <div class="row r-5-5">
+      <div class="card" style="padding:10px 14px 14px">
+        <table id="tb_bucket"></table>
+      </div>
+      <div class="box ins">
+        <h3><span class="tag">洞察</span>从图上能看到什么</h3>
+        <ul>
+          <li><b>流量错配</b>：71.3% 的 PV 落在低转化象限，只贡献 40.2% 购买；明星品类用 20.4% 的 PV 拿到 44.6% 的购买</li>
+          <li><b>大促不是普涨</b>：418 个合格类目里只有 <b>44.7%</b> 转化提升，中位 <b>−2.0%</b></li>
+          <li><b>规模越大越受伤</b>：超大头部 −9.0%、头部 −4.0%、腰部 −1.7%、长尾 −0.3%</li>
+          <li>少数腰部类目弹性极大（3457718 <b>+416%</b>、1102540 <b>+113%</b>），值得单独复盘玩法</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box act" style="margin-top:12px">
+      <h3><span class="tag">动作</span>接下来怎么做</h3>
+      <ul class="two">
+        <li><b>陷阱象限（249 个）</b>：先改详情页 / 价格 / 评价，别加投</li>
+        <li><b>明星象限（214 个）</b>：保曝光、保库存，别动价格体系</li>
+        <li><b>潜力象限（248 个）</b>：加投，流量是它的瓶颈</li>
+        <li><b>长尾（195 个）</b>：合并或清理，不占大促资源</li>
+        <li><b>大促选品</b>：头部保曝光、腰部押弹性，提前 1 周锁库存</li>
+        <li><b>资源分配</b>：按 PV_Pct_Rank 取 Top25% 定"高流量"，别用中位数一刀切</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  数据口径：DWD 清洗后 100,095,231 行（剔除 55,576 行越界时间戳）；转化率均为商品对（user×item）级；"订单"= 同一用户同一秒提交的一批商品（6.98% 的同秒组合多件，平均 2.66 件）；
+  "新客"指窗口内首次出现，受 9 天窗口左截断影响，不能等同于真实拉新。数据与数仓 7 张 ADS 集市表通过 25 项一致性校验（v3）。
+</footer>
+
+<script src="echarts.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
