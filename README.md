@@ -1,6 +1,6 @@
 # 淘宝亿级用户行为数仓与交互看板
 
-- **在线看板预览**：https://xz2321.github.io/-taobao-dashboard/
+- **在线看板预览**：https://xz2321.github.io/taobao-dashboard/
 - **数据规模**：天池 `UserBehavior.csv`（100,150,807 行原始日志 / 3.67 GB，清洗后 100,095,231 行，987,991 位用户，9,439 个类目，覆盖 `2017-11-25` ~ `2017-12-03`）
 - **数仓架构**：PySpark 搭建 `ODS → DWD → DWS → ADS` 四层离线数仓（Snappy Parquet 按天分区 + AQE 调优），输出 7 张 ADS 集市表与 5 页交互式看板，通过 **25 项跨表一致性校验** 与独立 Pandas 全量复算对齐。
 
